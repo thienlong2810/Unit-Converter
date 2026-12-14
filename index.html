@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VN ↔ US Converter</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>🇺🇸 US ↔ VN 🇻🇳</h1>
+      <p>Đổi đơn vị nhanh / Quick Unit Converter</p>
+    </header>
+
+    <!-- Step 1: Choose Category -->
+    <section class="category-grid" id="category-buttons">
+      <button class="cat-btn active" data-cat="temp">🌡️ Nhiệt độ / Temp</button>
+      <button class="cat-btn" data-cat="area">🏠 Diện tích / Area</button>
+    </section>
+
+    <!-- Step 2: Converter Card -->
+    <main class="card">
+      <h2 id="cat-title">Nhiệt độ / Temperature</h2>
+
+      <div class="input-group">
+        <label id="label-top" for="input-top">°F (Fahrenheit - US)</label>
+        <input type="number" step="any" id="input-top" placeholder="0" />
+      </div>
+
+      <button class="swap-btn" id="swap-btn" type="button">
+        ⇅ Đổi chiều / Swap
+      </button>
+
+      <div class="input-group">
+        <label id="label-bottom" for="input-bottom">°C (Celsius - VN)</label>
+        <input type="number" step="any" id="input-bottom" placeholder="0" />
+      </div>
+
+      <p class="hint" id="hint-text"></p>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
