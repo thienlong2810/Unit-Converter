@@ -19,15 +19,35 @@
       <button class="cat-btn" data-cat="weight">⚖️ Cân nặng / Weight</button>
       <button class="cat-btn" data-cat="length">📏 Độ dài / Length</button>
       <button class="cat-btn" data-cat="volume">🥤 Thể tích / Volume</button>
+      <button class="cat-btn" data-cat="height">🧍 Chiều cao / Height</button>
+      <button class="cat-btn" data-cat="currency">💵 Tiền tệ / Currency</button>
+      <button class="cat-btn" data-cat="price">🛒 Giá chợ / Price</button>
     </section>
 
     <main class="card">
       <h2 id="cat-title">Nhiệt độ / Temperature</h2>
 
+      <div class="rate-bar" id="rate-bar">
+        <label for="rate-input">1 USD =</label>
+        <input type="number" step="any" id="rate-input" />
+        <span>VND</span>
+        <button id="refresh-rate-btn" type="button" aria-label="Refresh exchange rate">↻</button>
+      </div>
+
       <div class="input-group">
         <label id="label-top" for="input-top"></label>
         <select id="select-top" aria-label="Top unit"></select>
         <input type="number" step="any" id="input-top" placeholder="0" />
+        <div class="height-inputs" id="height-top">
+          <div class="height-field">
+            <input type="number" step="any" id="ft-top" placeholder="0" aria-label="Feet" />
+            <span>ft</span>
+          </div>
+          <div class="height-field">
+            <input type="number" step="any" id="in-top" placeholder="0" aria-label="Inches" />
+            <span>in</span>
+          </div>
+        </div>
       </div>
 
       <button class="swap-btn" id="swap-btn" type="button">
@@ -38,6 +58,16 @@
         <label id="label-bottom" for="input-bottom"></label>
         <select id="select-bottom" aria-label="Bottom unit"></select>
         <input type="number" step="any" id="input-bottom" placeholder="0" />
+        <div class="height-inputs" id="height-bottom">
+          <div class="height-field">
+            <input type="number" step="any" id="ft-bottom" placeholder="0" aria-label="Feet" />
+            <span>ft</span>
+          </div>
+          <div class="height-field">
+            <input type="number" step="any" id="in-bottom" placeholder="0" aria-label="Inches" />
+            <span>in</span>
+          </div>
+        </div>
       </div>
     </main>
   </div>

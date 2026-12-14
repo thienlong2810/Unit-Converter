@@ -1,3 +1,6 @@
+const LB_PER_KG = 2.20462262185;
+let exchangeRate = parseFloat(localStorage.getItem("usd_vnd_rate")) || 26050;
+
 const categories = {
   temp: {
     title: "Nhiệt độ / Temperature",
@@ -157,6 +160,48 @@ const categories = {
         fromBase: (v) => v
       }
     }
+  },
+
+  height: {
+    title: "Chiều cao / Height",
+    usLabel: "ft + in (Feet & Inches - US)",
+    vnLabel: "cm (Centimét - VN)"
+  },
+
+  currency: {
+    title: "Tiền tệ / Currency",
+    us: {
+      usd: {
+        label: "USD ($ - US)",
+        toBase: (v) => v,
+        fromBase: (v) => v
+      }
+    },
+    vn: {
+      vnd: {
+        label: "VND (₫ - VN)",
+        toBase: (v) => v / exchangeRate,
+        fromBase: (v) => v * exchangeRate
+      }
+    }
+  },
+
+  price: {
+    title: "Giá chợ / Grocery Price",
+    us: {
+      usdlb: {
+        label: "USD / lb ($ trên pound - US)",
+        toBase: (v) => v,
+        fromBase: (v) => v
+      }
+    },
+    vn: {
+      vndkg: {
+        label: "VND / kg (₫ trên kg - VN)",
+        toBase: (v) => v / (LB_PER_KG * exchangeRate),
+        fromBase: (v) => v * LB_PER_KG * exchangeRate
+      }
+    }
   }
 };
 
@@ -167,15 +212,32 @@ let selectedVnUnit = "c";
 
 const catButtons = document.querySelectorAll(".cat-btn");
 const catTitle = document.getElementById("cat-title");
+const rateBar = document.getElementById("rate-bar");
+const rateInput = document.getElementById("rate-input");
+const refreshRateBtn = document.getElementById("refresh-rate-btn");
+
 const labelTop = document.getElementById("label-top");
 const labelBottom = document.getElementById("label-bottom");
 const selectTop = document.getElementById("select-top");
 const selectBottom = document.getElementById("select-bottom");
 const inputTop = document.getElementById("input-top");
 const inputBottom = document.getElementById("input-bottom");
+
+const heightTop = document.getElementById("height-top");
+const heightBottom = document.getElementById("height-bottom");
+const ftTop = document.getElementById("ft-top");
+const inTop = document.getElementById("in-top");
+const ftBottom = document.getElementById("ft-bottom");
+const inBottom = document.getElementById("in-bottom");
+
 const swapBtn = document.getElementById("swap-btn");
 
-function formatNum(num) {
+rateInput.value = exchangeRate;
+
+function formatNum(num, unitKey) {
+  if (unitKey === "vnd" || unitKey === "vndkg") {
+    return Math.round(num);
+  }
   if (Math.abs(num) > 0 && Math.abs(num) < 1) {
     return Number(num.toFixed(4));
   }
@@ -206,6 +268,38 @@ function updateUI() {
   const cat = categories[currentCat];
   catTitle.textContent = cat.title;
 
+  rateBar.style.display =
+    currentCat === "currency" || currentCat === "price" ? "flex" : "none";
+
+  if (currentCat === "height") {
+    selectTop.style.display = "none";
+    selectBottom.style.display = "none";
+    labelTop.style.display = "block";
+    labelBottom.style.display = "block";
+
+    if (!isSwapped) {
+      labelTop.textContent = cat.usLabel;
+      labelBottom.textContent = cat.vnLabel;
+      inputTop.style.display = "none";
+      heightTop.style.display = "flex";
+      inputBottom.style.display = "block";
+      heightBottom.style.display = "none";
+    } else {
+      labelTop.textContent = cat.vnLabel;
+      labelBottom.textContent = cat.usLabel;
+      inputTop.style.display = "block";
+      heightTop.style.display = "none";
+      inputBottom.style.display = "none";
+      heightBottom.style.display = "flex";
+    }
+    return;
+  }
+
+  heightTop.style.display = "none";
+  heightBottom.style.display = "none";
+  inputTop.style.display = "block";
+  inputBottom.style.display = "block";
+
   if (!isSwapped) {
     renderSide(cat.us, selectedUsUnit, labelTop, selectTop);
     renderSide(cat.vn, selectedVnUnit, labelBottom, selectBottom);
@@ -215,13 +309,23 @@ function updateUI() {
   }
 }
 
+function clearAllInputs() {
+  inputTop.value = "";
+  inputBottom.value = "";
+  ftTop.value = "";
+  inTop.value = "";
+  ftBottom.value = "";
+  inBottom.value = "";
+}
+
 function loadCategory() {
   const cat = categories[currentCat];
   isSwapped = false;
-  selectedUsUnit = Object.keys(cat.us)[0];
-  selectedVnUnit = Object.keys(cat.vn)[0];
-  inputTop.value = "";
-  inputBottom.value = "";
+  if (currentCat !== "height") {
+    selectedUsUnit = Object.keys(cat.us)[0];
+    selectedVnUnit = Object.keys(cat.vn)[0];
+  }
+  clearAllInputs();
   updateUI();
 }
 
@@ -230,12 +334,54 @@ function getActiveUnits() {
   const usUnit = cat.us[selectedUsUnit];
   const vnUnit = cat.vn[selectedVnUnit];
   return isSwapped
-    ? { topUnit: vnUnit, bottomUnit: usUnit }
-    : { topUnit: usUnit, bottomUnit: vnUnit };
+    ? { topUnit: vnUnit, bottomUnit: usUnit, topKey: selectedVnUnit, bottomKey: selectedUsUnit }
+    : { topUnit: usUnit, bottomUnit: vnUnit, topKey: selectedUsUnit, bottomKey: selectedVnUnit };
+}
+
+function convertHeight(sourceSide) {
+  const usFt = !isSwapped ? ftTop : ftBottom;
+  const usIn = !isSwapped ? inTop : inBottom;
+  const vnCm = !isSwapped ? inputBottom : inputTop;
+
+  if (sourceSide === "us") {
+    if (usFt.value === "" && usIn.value === "") {
+      vnCm.value = "";
+      return;
+    }
+    const ft = parseFloat(usFt.value) || 0;
+    const inch = parseFloat(usIn.value) || 0;
+    const cm = (ft * 12 + inch) * 2.54;
+    vnCm.value = Number(cm.toFixed(1));
+  } else {
+    const cm = parseFloat(vnCm.value);
+    if (isNaN(cm)) {
+      usFt.value = "";
+      usIn.value = "";
+      return;
+    }
+    const totalInches = cm / 2.54;
+    let feet = Math.floor(totalInches / 12);
+    let inches = Number((totalInches % 12).toFixed(1));
+    if (inches >= 12) {
+      feet += 1;
+      inches = 0;
+    }
+    usFt.value = feet;
+    usIn.value = inches;
+  }
 }
 
 function convert(source) {
-  const { topUnit, bottomUnit } = getActiveUnits();
+  if (currentCat === "height") {
+    if (source === "top") {
+      convertHeight(!isSwapped ? "us" : "vn");
+    } else {
+      convertHeight(!isSwapped ? "vn" : "us");
+    }
+    return;
+  }
+
+  const { topUnit, bottomUnit, topKey, bottomKey } = getActiveUnits();
 
   if (source === "top") {
     const val = parseFloat(inputTop.value);
@@ -244,7 +390,7 @@ function convert(source) {
       return;
     }
     const baseVal = topUnit.toBase(val);
-    inputBottom.value = formatNum(bottomUnit.fromBase(baseVal));
+    inputBottom.value = formatNum(bottomUnit.fromBase(baseVal), bottomKey);
   } else {
     const val = parseFloat(inputBottom.value);
     if (isNaN(val)) {
@@ -252,9 +398,43 @@ function convert(source) {
       return;
     }
     const baseVal = bottomUnit.toBase(val);
-    inputTop.value = formatNum(topUnit.fromBase(baseVal));
+    inputTop.value = formatNum(topUnit.fromBase(baseVal), topKey);
   }
 }
+
+async function fetchLiveRate() {
+  try {
+    const res = await fetch("https://open.er-api.com/v6/latest/USD");
+    const data = await res.json();
+    if (data && data.rates && data.rates.VND) {
+      exchangeRate = Math.round(data.rates.VND);
+      rateInput.value = exchangeRate;
+      localStorage.setItem("usd_vnd_rate", exchangeRate);
+      if (currentCat === "currency" || currentCat === "price") {
+        if (inputTop.value !== "") {
+          convert("top");
+        } else if (inputBottom.value !== "") {
+          convert("bottom");
+        }
+      }
+    }
+  } catch (e) {}
+}
+
+rateInput.addEventListener("input", () => {
+  const val = parseFloat(rateInput.value);
+  if (!isNaN(val) && val > 0) {
+    exchangeRate = val;
+    localStorage.setItem("usd_vnd_rate", exchangeRate);
+    if (inputTop.value !== "") {
+      convert("top");
+    } else if (inputBottom.value !== "") {
+      convert("bottom");
+    }
+  }
+});
+
+refreshRateBtn.addEventListener("click", fetchLiveRate);
 
 selectTop.addEventListener("change", () => {
   if (!isSwapped) {
@@ -285,7 +465,35 @@ selectBottom.addEventListener("change", () => {
 inputTop.addEventListener("input", () => convert("top"));
 inputBottom.addEventListener("input", () => convert("bottom"));
 
+ftTop.addEventListener("input", () => convertHeight("us"));
+inTop.addEventListener("input", () => convertHeight("us"));
+ftBottom.addEventListener("input", () => convertHeight("us"));
+inBottom.addEventListener("input", () => convertHeight("us"));
+
 swapBtn.addEventListener("click", () => {
+  if (currentCat === "height") {
+    if (!isSwapped) {
+      const ft = ftTop.value;
+      const inch = inTop.value;
+      const cm = inputBottom.value;
+      isSwapped = true;
+      updateUI();
+      inputTop.value = cm;
+      ftBottom.value = ft;
+      inBottom.value = inch;
+    } else {
+      const cm = inputTop.value;
+      const ft = ftBottom.value;
+      const inch = inBottom.value;
+      isSwapped = false;
+      updateUI();
+      ftTop.value = ft;
+      inTop.value = inch;
+      inputBottom.value = cm;
+    }
+    return;
+  }
+
   isSwapped = !isSwapped;
   const tempVal = inputTop.value;
   inputTop.value = inputBottom.value;
@@ -303,3 +511,4 @@ catButtons.forEach((btn) => {
 });
 
 loadCategory();
+fetchLiveRate();
