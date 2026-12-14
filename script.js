@@ -1,19 +1,34 @@
 const LB_PER_KG = 2.20462262185;
 let exchangeRate = parseFloat(localStorage.getItem("usd_vnd_rate")) || 26050;
+let currentLang = localStorage.getItem("app_lang") || "vi";
+
+const uiText = {
+  vi: {
+    subtitle: "Đổi đơn vị nhanh",
+    langBtn: "VN",
+    swapBtn: "⇅ Đổi chiều"
+  },
+  en: {
+    subtitle: "Quick Unit Converter",
+    langBtn: "EN",
+    swapBtn: "⇅ Swap"
+  }
+};
 
 const categories = {
   temp: {
-    title: "Nhiệt độ / Temperature",
+    btnLabel: { vi: "🌡️ Nhiệt độ", en: "🌡️ Temperature" },
+    title: { vi: "Nhiệt độ", en: "Temperature" },
     us: {
       f: {
-        label: "°F (Fahrenheit - US)",
+        label: { vi: "°F (Độ F - Mỹ)", en: "°F (Fahrenheit - US)" },
         toBase: (v) => (v - 32) * (5 / 9),
         fromBase: (v) => (v * 9) / 5 + 32
       }
     },
     vn: {
       c: {
-        label: "°C (Celsius - VN)",
+        label: { vi: "°C (Độ C - Việt Nam)", en: "°C (Celsius - VN)" },
         toBase: (v) => v,
         fromBase: (v) => v
       }
@@ -21,17 +36,18 @@ const categories = {
   },
 
   area: {
-    title: "Diện tích / Area",
+    btnLabel: { vi: "🏠 Diện tích", en: "🏠 Area" },
+    title: { vi: "Diện tích", en: "Area" },
     us: {
       sqft: {
-        label: "sq ft (Square Feet - US)",
+        label: { vi: "sq ft (Feet vuông - Mỹ)", en: "sq ft (Square Feet - US)" },
         toBase: (v) => v * 0.09290304,
         fromBase: (v) => v / 0.09290304
       }
     },
     vn: {
       sqm: {
-        label: "m² (Mét vuông - VN)",
+        label: { vi: "m² (Mét vuông - VN)", en: "m² (Square Meters - VN)" },
         toBase: (v) => v,
         fromBase: (v) => v
       }
@@ -39,32 +55,33 @@ const categories = {
   },
 
   weight: {
-    title: "Cân nặng / Weight",
+    btnLabel: { vi: "⚖️ Cân nặng", en: "⚖️ Weight" },
+    title: { vi: "Cân nặng", en: "Weight" },
     us: {
       lb: {
-        label: "lb (Pound - US)",
+        label: { vi: "lb (Pound - Mỹ)", en: "lb (Pound - US)" },
         toBase: (v) => v * 453.59237,
         fromBase: (v) => v / 453.59237
       },
       oz: {
-        label: "oz (Ounce - US)",
+        label: { vi: "oz (Ounce - Mỹ)", en: "oz (Ounce - US)" },
         toBase: (v) => v * 28.349523125,
         fromBase: (v) => v / 28.349523125
       }
     },
     vn: {
       kg: {
-        label: "kg (Kilogram - VN)",
+        label: { vi: "kg (Kilôgam - VN)", en: "kg (Kilogram - VN)" },
         toBase: (v) => v * 1000,
         fromBase: (v) => v / 1000
       },
       lang: {
-        label: "Lạng (100g - VN)",
+        label: { vi: "Lạng (100g - VN)", en: "Lạng (100g - VN)" },
         toBase: (v) => v * 100,
         fromBase: (v) => v / 100
       },
       g: {
-        label: "g (Gram - VN)",
+        label: { vi: "g (Gam - VN)", en: "g (Gram - VN)" },
         toBase: (v) => v,
         fromBase: (v) => v
       }
@@ -72,42 +89,43 @@ const categories = {
   },
 
   length: {
-    title: "Độ dài / Length",
+    btnLabel: { vi: "📏 Độ dài", en: "📏 Length" },
+    title: { vi: "Độ dài", en: "Length" },
     us: {
       mi: {
-        label: "miles (Dặm - US)",
+        label: { vi: "miles (Dặm - Mỹ)", en: "miles (US)" },
         toBase: (v) => v * 1609.344,
         fromBase: (v) => v / 1609.344
       },
       yd: {
-        label: "yd (Yard - US)",
+        label: { vi: "yd (Yard - Mỹ)", en: "yd (Yard - US)" },
         toBase: (v) => v * 0.9144,
         fromBase: (v) => v / 0.9144
       },
       ft: {
-        label: "ft (Feet - US)",
+        label: { vi: "ft (Feet - Mỹ)", en: "ft (Feet - US)" },
         toBase: (v) => v * 0.3048,
         fromBase: (v) => v / 0.3048
       },
       in: {
-        label: "in (Inch - US)",
+        label: { vi: "in (Inch - Mỹ)", en: "in (Inch - US)" },
         toBase: (v) => v * 0.0254,
         fromBase: (v) => v / 0.0254
       }
     },
     vn: {
       km: {
-        label: "km (Kilômét - VN)",
+        label: { vi: "km (Kilômét - VN)", en: "km (Kilometer - VN)" },
         toBase: (v) => v * 1000,
         fromBase: (v) => v / 1000
       },
       m: {
-        label: "m (Mét - VN)",
+        label: { vi: "m (Mét - VN)", en: "m (Meter - VN)" },
         toBase: (v) => v,
         fromBase: (v) => v
       },
       cm: {
-        label: "cm (Centimét - VN)",
+        label: { vi: "cm (Centimét - VN)", en: "cm (Centimeter - VN)" },
         toBase: (v) => v * 0.01,
         fromBase: (v) => v / 0.01
       }
@@ -115,47 +133,48 @@ const categories = {
   },
 
   volume: {
-    title: "Thể tích / Volume",
+    btnLabel: { vi: "🥤 Thể tích", en: "🥤 Volume" },
+    title: { vi: "Thể tích", en: "Volume" },
     us: {
       gal: {
-        label: "gallon (US Gallon)",
+        label: { vi: "gallon (Gallon Mỹ)", en: "gallon (US Gallon)" },
         toBase: (v) => v * 3785.411784,
         fromBase: (v) => v / 3785.411784
       },
       qt: {
-        label: "quart (US Quart)",
+        label: { vi: "quart (Quart Mỹ)", en: "quart (US Quart)" },
         toBase: (v) => v * 946.352946,
         fromBase: (v) => v / 946.352946
       },
       cup: {
-        label: "cup (US Cup)",
+        label: { vi: "cup (Cốc đo Mỹ)", en: "cup (US Cup)" },
         toBase: (v) => v * 236.5882365,
         fromBase: (v) => v / 236.5882365
       },
       floz: {
-        label: "fl oz (Fluid Ounce - US)",
+        label: { vi: "fl oz (Ounce lỏng - Mỹ)", en: "fl oz (Fluid Ounce - US)" },
         toBase: (v) => v * 29.5735295625,
         fromBase: (v) => v / 29.5735295625
       },
       tbsp: {
-        label: "tbsp (Muỗng canh - US)",
+        label: { vi: "tbsp (Muỗng canh - Mỹ)", en: "tbsp (Tablespoon - US)" },
         toBase: (v) => v * 14.78676478125,
         fromBase: (v) => v / 14.78676478125
       },
       tsp: {
-        label: "tsp (Muỗng cà phê - US)",
+        label: { vi: "tsp (Muỗng cà phê - Mỹ)", en: "tsp (Teaspoon - US)" },
         toBase: (v) => v * 4.92892159375,
         fromBase: (v) => v / 4.92892159375
       }
     },
     vn: {
       l: {
-        label: "L (Lít - VN)",
+        label: { vi: "L (Lít - VN)", en: "L (Liter - VN)" },
         toBase: (v) => v * 1000,
         fromBase: (v) => v / 1000
       },
       ml: {
-        label: "ml (Mililít - VN)",
+        label: { vi: "ml (Mililít - VN)", en: "ml (Milliliter - VN)" },
         toBase: (v) => v,
         fromBase: (v) => v
       }
@@ -163,23 +182,25 @@ const categories = {
   },
 
   height: {
-    title: "Chiều cao / Height",
-    usLabel: "ft + in (Feet & Inches - US)",
-    vnLabel: "cm (Centimét - VN)"
+    btnLabel: { vi: "🧍 Chiều cao", en: "🧍 Height" },
+    title: { vi: "Chiều cao", en: "Height" },
+    usLabel: { vi: "ft + in (Feet & Inch - Mỹ)", en: "ft + in (Feet & Inches - US)" },
+    vnLabel: { vi: "cm (Centimét - VN)", en: "cm (Centimeters - VN)" }
   },
 
   currency: {
-    title: "Tiền tệ / Currency",
+    btnLabel: { vi: "💵 Tiền tệ", en: "💵 Currency" },
+    title: { vi: "Tiền tệ", en: "Currency" },
     us: {
       usd: {
-        label: "USD ($ - US)",
+        label: { vi: "USD (Đô la Mỹ)", en: "USD ($ - US)" },
         toBase: (v) => v,
         fromBase: (v) => v
       }
     },
     vn: {
       vnd: {
-        label: "VND (₫ - VN)",
+        label: { vi: "VND (Đồng Việt Nam)", en: "VND (₫ - VN)" },
         toBase: (v) => v / exchangeRate,
         fromBase: (v) => v * exchangeRate
       }
@@ -187,17 +208,18 @@ const categories = {
   },
 
   price: {
-    title: "Giá chợ / Grocery Price",
+    btnLabel: { vi: "🛒 Giá chợ", en: "🛒 Grocery Price" },
+    title: { vi: "Giá chợ", en: "Grocery Price" },
     us: {
       usdlb: {
-        label: "USD / lb ($ trên pound - US)",
+        label: { vi: "USD / lb (Đô / pound - Mỹ)", en: "USD / lb ($ per pound - US)" },
         toBase: (v) => v,
         fromBase: (v) => v
       }
     },
     vn: {
       vndkg: {
-        label: "VND / kg (₫ trên kg - VN)",
+        label: { vi: "VND / kg (Đồng / kg - VN)", en: "VND / kg (₫ per kg - VN)" },
         toBase: (v) => v / (LB_PER_KG * exchangeRate),
         fromBase: (v) => v * LB_PER_KG * exchangeRate
       }
@@ -210,6 +232,8 @@ let isSwapped = false;
 let selectedUsUnit = "f";
 let selectedVnUnit = "c";
 
+const langBtn = document.getElementById("lang-btn");
+const subtitle = document.getElementById("subtitle");
 const catButtons = document.querySelectorAll(".cat-btn");
 const catTitle = document.getElementById("cat-title");
 const rateBar = document.getElementById("rate-bar");
@@ -249,7 +273,7 @@ function renderSide(sideObj, selectedKey, labelEl, selectEl) {
   if (keys.length === 1) {
     labelEl.style.display = "block";
     selectEl.style.display = "none";
-    labelEl.textContent = sideObj[keys[0]].label;
+    labelEl.textContent = sideObj[keys[0]].label[currentLang];
   } else {
     labelEl.style.display = "none";
     selectEl.style.display = "block";
@@ -257,7 +281,7 @@ function renderSide(sideObj, selectedKey, labelEl, selectEl) {
     for (const key of keys) {
       const opt = document.createElement("option");
       opt.value = key;
-      opt.textContent = sideObj[key].label;
+      opt.textContent = sideObj[key].label[currentLang];
       selectEl.appendChild(opt);
     }
     selectEl.value = selectedKey;
@@ -266,7 +290,7 @@ function renderSide(sideObj, selectedKey, labelEl, selectEl) {
 
 function updateUI() {
   const cat = categories[currentCat];
-  catTitle.textContent = cat.title;
+  catTitle.textContent = cat.title[currentLang];
 
   rateBar.style.display =
     currentCat === "currency" || currentCat === "price" ? "flex" : "none";
@@ -278,15 +302,15 @@ function updateUI() {
     labelBottom.style.display = "block";
 
     if (!isSwapped) {
-      labelTop.textContent = cat.usLabel;
-      labelBottom.textContent = cat.vnLabel;
+      labelTop.textContent = cat.usLabel[currentLang];
+      labelBottom.textContent = cat.vnLabel[currentLang];
       inputTop.style.display = "none";
       heightTop.style.display = "flex";
       inputBottom.style.display = "block";
       heightBottom.style.display = "none";
     } else {
-      labelTop.textContent = cat.vnLabel;
-      labelBottom.textContent = cat.usLabel;
+      labelTop.textContent = cat.vnLabel[currentLang];
+      labelBottom.textContent = cat.usLabel[currentLang];
       inputTop.style.display = "block";
       heightTop.style.display = "none";
       inputBottom.style.display = "none";
@@ -307,6 +331,20 @@ function updateUI() {
     renderSide(cat.vn, selectedVnUnit, labelTop, selectTop);
     renderSide(cat.us, selectedUsUnit, labelBottom, selectBottom);
   }
+}
+
+function applyLanguage() {
+  document.documentElement.lang = currentLang;
+  subtitle.textContent = uiText[currentLang].subtitle;
+  langBtn.textContent = uiText[currentLang].langBtn;
+  swapBtn.textContent = uiText[currentLang].swapBtn;
+
+  catButtons.forEach((btn) => {
+    const key = btn.dataset.cat;
+    btn.textContent = categories[key].btnLabel[currentLang];
+  });
+
+  updateUI();
 }
 
 function clearAllInputs() {
@@ -421,6 +459,12 @@ async function fetchLiveRate() {
   } catch (e) {}
 }
 
+langBtn.addEventListener("click", () => {
+  currentLang = currentLang === "vi" ? "en" : "vi";
+  localStorage.setItem("app_lang", currentLang);
+  applyLanguage();
+});
+
 rateInput.addEventListener("input", () => {
   const val = parseFloat(rateInput.value);
   if (!isNaN(val) && val > 0) {
@@ -510,5 +554,6 @@ catButtons.forEach((btn) => {
   });
 });
 
+applyLanguage();
 loadCategory();
 fetchLiveRate();
