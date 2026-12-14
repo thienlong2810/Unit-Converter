@@ -31,7 +31,6 @@ header p {
   margin-top: 4px;
 }
 
-/* Category Buttons */
 .category-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -41,7 +40,7 @@ header p {
 
 .cat-btn {
   padding: 12px 10px;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   font-weight: 600;
   border: 2px solid #e5e7eb;
   border-radius: 12px;
@@ -56,7 +55,6 @@ header p {
   color: #1d4ed8;
 }
 
-/* Converter Card */
 .card {
   background: #ffffff;
   padding: 20px;
@@ -73,16 +71,26 @@ header p {
 .input-group {
   display: flex;
   flex-direction: column;
+  gap: 8px;
 }
 
 .input-group label {
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   font-weight: 600;
-  margin-bottom: 6px;
   color: #4b5563;
 }
 
-/* 16px+ font-size prevents iPhone from zooming in when tapping */
+.input-group select {
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background-color: #f9fafb;
+  color: #1f2937;
+  outline: none;
+}
+
 .input-group input {
   font-size: 1.35rem;
   padding: 12px 14px;
@@ -91,6 +99,7 @@ header p {
   outline: none;
 }
 
+.input-group select:focus,
 .input-group input:focus {
   border-color: #2563eb;
 }
@@ -109,12 +118,4 @@ header p {
 
 .swap-btn:active {
   background-color: #e5e7eb;
-}
-
-.hint {
-  margin-top: 14px;
-  font-size: 0.9rem;
-  text-align: center;
-  color: #2563eb;
-  min-height: 20px;
 }

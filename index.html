@@ -9,22 +9,24 @@
 <body>
   <div class="app">
     <header>
-      <h1>🇺🇸 US ↔ VN 🇻🇳</h1>
+      <h1>US ↔ VN</h1>
       <p>Đổi đơn vị nhanh / Quick Unit Converter</p>
     </header>
 
-    <!-- Step 1: Choose Category -->
     <section class="category-grid" id="category-buttons">
       <button class="cat-btn active" data-cat="temp">🌡️ Nhiệt độ / Temp</button>
       <button class="cat-btn" data-cat="area">🏠 Diện tích / Area</button>
+      <button class="cat-btn" data-cat="weight">⚖️ Cân nặng / Weight</button>
+      <button class="cat-btn" data-cat="length">📏 Độ dài / Length</button>
+      <button class="cat-btn" data-cat="volume">🥤 Thể tích / Volume</button>
     </section>
 
-    <!-- Step 2: Converter Card -->
     <main class="card">
       <h2 id="cat-title">Nhiệt độ / Temperature</h2>
 
       <div class="input-group">
-        <label id="label-top" for="input-top">°F (Fahrenheit - US)</label>
+        <label id="label-top" for="input-top"></label>
+        <select id="select-top" aria-label="Top unit"></select>
         <input type="number" step="any" id="input-top" placeholder="0" />
       </div>
 
@@ -33,11 +35,10 @@
       </button>
 
       <div class="input-group">
-        <label id="label-bottom" for="input-bottom">°C (Celsius - VN)</label>
+        <label id="label-bottom" for="input-bottom"></label>
+        <select id="select-bottom" aria-label="Bottom unit"></select>
         <input type="number" step="any" id="input-bottom" placeholder="0" />
       </div>
-
-      <p class="hint" id="hint-text"></p>
     </main>
   </div>
 
